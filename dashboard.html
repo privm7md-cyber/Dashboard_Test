@@ -1,0 +1,3011 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>لوحة التحكم – إدارة طلبات الصيانة | LG Keroo</title>
+    <meta
+      name="description"
+      content="لوحة تحكم إدارية لمراجعة وإدارة طلبات الصيانة"
+    />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+    <style>
+      /* ══════════════════════════════════════
+         CSS RESET & VARIABLES
+         ══════════════════════════════════════ */
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg-primary: #0a0a0f;
+        --bg-secondary: #12121a;
+        --bg-card: rgba(22, 22, 35, 0.85);
+        --bg-card-hover: rgba(30, 30, 50, 0.95);
+        --bg-glass: rgba(255, 255, 255, 0.03);
+        --bg-input: rgba(255, 255, 255, 0.06);
+
+        --accent: #a855f7;
+        --accent-light: #c084fc;
+        --accent-dark: #7c3aed;
+        --accent-glow: rgba(168, 85, 247, 0.25);
+
+        /* Full lifecycle status colors */
+        --s-new: #06b6d4;
+        --s-new-bg: rgba(6, 182, 212, 0.12);
+        --s-assigned: #8b5cf6;
+        --s-assigned-bg: rgba(139, 92, 246, 0.12);
+        --s-pickedup: #f59e0b;
+        --s-pickedup-bg: rgba(245, 158, 11, 0.12);
+        --s-diagnosing: #3b82f6;
+        --s-diagnosing-bg: rgba(59, 130, 246, 0.12);
+        --s-waitparts: #f97316;
+        --s-waitparts-bg: rgba(249, 115, 22, 0.12);
+        --s-fixed: #10b981;
+        --s-fixed-bg: rgba(16, 185, 129, 0.12);
+        --s-delivered: #22c55e;
+        --s-delivered-bg: rgba(34, 197, 94, 0.12);
+        --s-closed: #6b7280;
+        --s-closed-bg: rgba(107, 114, 128, 0.12);
+
+        /* Legacy compat */
+        --status-pending: #f59e0b;
+        --status-pending-bg: rgba(245, 158, 11, 0.12);
+        --status-progress: #3b82f6;
+        --status-progress-bg: rgba(59, 130, 246, 0.12);
+        --status-done: #10b981;
+        --status-done-bg: rgba(16, 185, 129, 0.12);
+
+        --danger: #ef4444;
+        --danger-bg: rgba(239, 68, 68, 0.1);
+        --warning: #f97316;
+
+        --text-primary: #f1f1f6;
+        --text-secondary: #a1a1b5;
+        --text-muted: #6b6b80;
+
+        --border: rgba(255, 255, 255, 0.08);
+        --border-hover: rgba(255, 255, 255, 0.15);
+
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.5);
+        --shadow-glow: 0 0 40px var(--accent-glow);
+
+        --radius-sm: 8px;
+        --radius-md: 14px;
+        --radius-lg: 20px;
+        --radius-xl: 28px;
+
+        --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+        --font: "Cairo", "Tajawal", sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        min-height: 100vh;
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: -50%;
+        right: -30%;
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(
+          circle,
+          rgba(168, 85, 247, 0.08) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        animation: floatOrb 20s ease-in-out infinite;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        bottom: -40%;
+        left: -20%;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(59, 130, 246, 0.06) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        animation: floatOrb 25s ease-in-out infinite reverse;
+      }
+
+      @keyframes floatOrb {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+
+        25% {
+          transform: translate(40px, -30px) scale(1.05);
+        }
+
+        50% {
+          transform: translate(-20px, 20px) scale(0.95);
+        }
+
+        75% {
+          transform: translate(30px, 40px) scale(1.02);
+        }
+      }
+
+      /* ══════════════════════════════════════
+         CONTAINER
+         ══════════════════════════════════════ */
+      .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 28px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ══════════════════════════════════════
+         HEADER
+         ══════════════════════════════════════ */
+      .dashboard-header {
+        background: var(--bg-card);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px 30px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        animation: slideDown 0.6s ease-out;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .header-info {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .header-icon {
+        width: 52px;
+        height: 52px;
+        background: linear-gradient(
+          135deg,
+          var(--accent-dark),
+          var(--accent-light)
+        );
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: #fff;
+        box-shadow: var(--shadow-glow);
+        flex-shrink: 0;
+      }
+
+      .header-text h1 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin-bottom: 2px;
+      }
+
+      .header-text p {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+      }
+
+      /* Admin badge */
+      .admin-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--accent-glow);
+        color: var(--accent-light);
+        border: 1px solid rgba(168, 85, 247, 0.3);
+        padding: 3px 10px;
+        border-radius: 50px;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      /* Online indicator */
+      .online-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 6px #22c55e;
+        animation: pulse-dot 2s ease-in-out infinite;
+        display: inline-block;
+      }
+
+      @keyframes pulse-dot {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+
+        50% {
+          opacity: 0.6;
+          transform: scale(1.3);
+        }
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      /* Inactivity timer */
+      .inactivity-bar {
+        width: 100%;
+        height: 3px;
+        background: var(--border);
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .inactivity-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+        width: 100%;
+        transition: width 1s linear;
+      }
+
+      /* ══════════════════════════════════════
+         BUTTONS
+         ══════════════════════════════════════ */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 20px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        border: none;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+        color: #fff;
+        box-shadow: 0 4px 20px var(--accent-glow);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px var(--accent-glow);
+      }
+
+      .btn-outline {
+        background: var(--bg-input);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+      }
+
+      .btn-outline:hover {
+        border-color: var(--accent);
+        color: var(--accent-light);
+        background: var(--accent-glow);
+      }
+
+      .btn-danger {
+        background: var(--danger-bg);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+      }
+
+      .btn-danger:hover {
+        background: var(--danger);
+        color: #fff;
+        transform: translateY(-1px);
+      }
+
+      .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.78rem;
+        border-radius: 6px;
+      }
+
+      .btn i {
+        font-size: 0.95rem;
+      }
+
+      .btn.loading {
+        pointer-events: none;
+        opacity: 0.7;
+      }
+
+      .btn .spinner {
+        display: none;
+        width: 14px;
+        height: 14px;
+        border: 2px solid transparent;
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+      }
+
+      .btn.loading .spinner {
+        display: inline-block;
+      }
+
+      .btn.loading .btn-label {
+        display: none;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Sort toggle */
+      .sort-btn {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        padding: 9px 16px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-family: var(--font);
+        font-size: 0.82rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: var(--transition);
+      }
+
+      .sort-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent-light);
+      }
+
+      .sort-btn.asc .sort-icon {
+        transform: rotate(180deg);
+      }
+
+      .sort-icon {
+        transition: transform 0.3s;
+      }
+
+      /* ══════════════════════════════════════
+         STATS BAR
+         ══════════════════════════════════════ */
+      .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+        animation: fadeUp 0.7s ease-out 0.1s both;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .stat-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 4px;
+        height: 100%;
+        border-radius: 0 4px 4px 0;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-hover);
+        box-shadow: var(--shadow-md);
+      }
+
+      .stat-card.total::before {
+        background: var(--accent);
+      }
+
+      .stat-card.pending::before {
+        background: var(--status-pending);
+      }
+
+      .stat-card.progress::before {
+        background: var(--status-progress);
+      }
+
+      .stat-card.done::before {
+        background: var(--status-done);
+      }
+
+      .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+
+      .stat-card.total .stat-icon {
+        background: var(--accent-glow);
+        color: var(--accent-light);
+      }
+
+      .stat-card.pending .stat-icon {
+        background: var(--status-pending-bg);
+        color: var(--status-pending);
+      }
+
+      .stat-card.progress .stat-icon {
+        background: var(--status-progress-bg);
+        color: var(--status-progress);
+      }
+
+      .stat-card.done .stat-icon {
+        background: var(--status-done-bg);
+        color: var(--status-done);
+      }
+
+      .stat-info h3 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+
+      .stat-info p {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* ══════════════════════════════════════
+         TOOLBAR
+         ══════════════════════════════════════ */
+      .toolbar {
+        background: var(--bg-card);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px 22px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        animation: fadeUp 0.7s ease-out 0.2s both;
+      }
+
+      .search-box {
+        flex: 1;
+        min-width: 220px;
+        position: relative;
+      }
+
+      .search-box i {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 1rem;
+        pointer-events: none;
+        transition: var(--transition);
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 10px 42px 10px 14px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-family: var(--font);
+        font-size: 0.88rem;
+        outline: none;
+        transition: var(--transition);
+      }
+
+      .search-box input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .search-box input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+      }
+
+      .search-box input:focus + i {
+        color: var(--accent-light);
+      }
+
+      /* Date filter */
+      .date-filter input[type="date"] {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        padding: 10px 14px;
+        font-family: var(--font);
+        font-size: 0.82rem;
+        outline: none;
+        transition: var(--transition);
+        color-scheme: dark;
+      }
+
+      .date-filter input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+      }
+
+      .date-filter label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        display: block;
+        margin-bottom: 3px;
+      }
+
+      .filter-btns {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .filter-btn {
+        padding: 8px 15px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        font-family: var(--font);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        white-space: nowrap;
+      }
+
+      .filter-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent-light);
+      }
+
+      .filter-btn.active {
+        background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 4px 16px var(--accent-glow);
+      }
+
+      /* Results count */
+      .result-count {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .result-count span {
+        color: var(--accent-light);
+      }
+
+      /* ══════════════════════════════════════
+         LOADING & EMPTY STATES
+         ══════════════════════════════════════ */
+      .loading-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 20px;
+        animation: fadeUp 0.5s ease-out;
+      }
+
+      .loading-spinner {
+        width: 52px;
+        height: 52px;
+        border: 3px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-bottom: 18px;
+      }
+
+      .loading-state p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 20px;
+        animation: fadeUp 0.5s ease-out;
+        text-align: center;
+      }
+
+      .empty-state .empty-icon {
+        width: 86px;
+        height: 86px;
+        background: var(--bg-input);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--text-muted);
+        margin-bottom: 18px;
+      }
+
+      .empty-state h3 {
+        font-size: 1.15rem;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+      }
+
+      .empty-state p {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      /* ══════════════════════════════════════
+         CARDS GRID
+         ══════════════════════════════════════ */
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 18px;
+        animation: fadeUp 0.7s ease-out 0.3s both;
+      }
+
+      .request-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: var(--transition);
+        position: relative;
+        animation: cardIn 0.5s ease-out both;
+        cursor: pointer;
+      }
+
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.98);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .request-card:hover {
+        border-color: var(--border-hover);
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+      }
+
+      /* New card highlight */
+      .request-card.new-arrival {
+        border-color: var(--accent);
+        box-shadow: 0 0 20px var(--accent-glow);
+        animation:
+          cardIn 0.5s ease-out both,
+          newPulse 2s ease-in-out 3;
+      }
+
+      @keyframes newPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        50% {
+          box-shadow: 0 0 40px rgba(168, 85, 247, 0.5);
+        }
+      }
+
+      .card-header {
+        padding: 16px 20px 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .card-id {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      /* Full lifecycle status badge */
+      .status-badge {
+        padding: 3px 12px;
+        border-radius: 50px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+        user-select: none;
+      }
+
+      .status-badge:hover {
+        transform: scale(1.05);
+      }
+
+      /* All lifecycle statuses */
+      .status-badge.new {
+        background: var(--s-new-bg);
+        color: var(--s-new);
+        border: 1px solid rgba(6, 182, 212, 0.3);
+      }
+
+      .status-badge.assigned {
+        background: var(--s-assigned-bg);
+        color: var(--s-assigned);
+        border: 1px solid rgba(139, 92, 246, 0.3);
+      }
+
+      .status-badge.pickedup {
+        background: var(--s-pickedup-bg);
+        color: var(--s-pickedup);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+      }
+
+      .status-badge.diagnosing {
+        background: var(--s-diagnosing-bg);
+        color: var(--s-diagnosing);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+      }
+
+      .status-badge.waitparts {
+        background: var(--s-waitparts-bg);
+        color: var(--s-waitparts);
+        border: 1px solid rgba(249, 115, 22, 0.3);
+      }
+
+      .status-badge.fixed {
+        background: var(--s-fixed-bg);
+        color: var(--s-fixed);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+      }
+
+      .status-badge.delivered {
+        background: var(--s-delivered-bg);
+        color: var(--s-delivered);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+
+      .status-badge.closed {
+        background: var(--s-closed-bg);
+        color: var(--s-closed);
+        border: 1px solid rgba(107, 114, 128, 0.3);
+      }
+
+      /* Legacy compat */
+      .status-badge.pending {
+        background: var(--status-pending-bg);
+        color: var(--status-pending);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+      }
+
+      .status-badge.in-progress {
+        background: var(--status-progress-bg);
+        color: var(--status-progress);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+      }
+
+      .status-badge.done {
+        background: var(--status-done-bg);
+        color: var(--status-done);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+      }
+
+      /* Status Dropdown */
+      .status-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-hover);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-md);
+        z-index: 200;
+        min-width: 190px;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: var(--transition);
+      }
+
+      .status-dropdown.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .status-option {
+        padding: 9px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: var(--transition);
+        font-family: var(--font);
+        color: var(--text-secondary);
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: right;
+      }
+
+      .status-option:hover {
+        background: var(--bg-input);
+        color: var(--text-primary);
+      }
+
+      .status-option .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* Card Body */
+      .card-body {
+        padding: 18px 20px;
+      }
+
+      .card-field {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 9px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+
+      .card-field:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .field-icon {
+        width: 34px;
+        height: 34px;
+        background: var(--bg-input);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        color: var(--accent-light);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .field-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .field-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+      }
+
+      .field-value {
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        font-weight: 500;
+        word-break: break-word;
+        line-height: 1.5;
+      }
+
+      /* Card Footer */
+      .card-footer {
+        padding: 13px 20px;
+        background: rgba(255, 255, 255, 0.02);
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .card-date {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 7px;
+      }
+
+      /* ══════════════════════════════════════
+         LIFECYCLE PROGRESS BAR
+         ══════════════════════════════════════ */
+      .lifecycle-bar {
+        display: flex;
+        gap: 2px;
+        padding: 10px 20px 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .lifecycle-bar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .lc-step {
+        flex: 1;
+        min-width: 18px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--border);
+        transition: background 0.4s;
+      }
+
+      .lc-step.done {
+        background: var(--accent);
+      }
+
+      .lc-step.active {
+        background: var(--accent-light);
+        animation: lcPulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes lcPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      /* ══════════════════════════════════════
+         MODALS (shared)
+         ══════════════════════════════════════ */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: var(--transition);
+        padding: 20px;
+      }
+
+      .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal-box {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-hover);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        max-width: 460px;
+        width: 100%;
+        text-align: center;
+        transform: scale(0.9) translateY(20px);
+        transition: var(--transition-slow);
+        box-shadow: var(--shadow-lg);
+        overflow-y: auto;
+        max-height: 90vh;
+      }
+
+      .modal-overlay.active .modal-box {
+        transform: scale(1) translateY(0);
+      }
+
+      .modal-icon {
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        background: var(--danger-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        font-size: 1.8rem;
+        color: var(--danger);
+      }
+
+      .modal-box h3 {
+        font-size: 1.15rem;
+        margin-bottom: 10px;
+        color: var(--text-primary);
+      }
+
+      .modal-box > p {
+        color: var(--text-secondary);
+        font-size: 0.88rem;
+        margin-bottom: 24px;
+        line-height: 1.7;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
+
+      .modal-actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
+
+      /* ══════════════════════════════════════
+         REQUEST DETAILS MODAL
+         ══════════════════════════════════════ */
+      .details-modal .modal-box {
+        max-width: 580px;
+        text-align: right;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .details-header {
+        padding: 22px 26px 18px;
+        background: linear-gradient(
+          135deg,
+          rgba(124, 58, 237, 0.2),
+          rgba(168, 85, 247, 0.1)
+        );
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .details-header h3 {
+        font-size: 1.1rem;
+        font-weight: 800;
+      }
+
+      .close-modal-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        transition: var(--transition);
+      }
+
+      .close-modal-btn:hover {
+        background: var(--danger-bg);
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+
+      .details-body {
+        padding: 22px 26px;
+      }
+
+      .detail-row {
+        display: flex;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        align-items: flex-start;
+      }
+
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+
+      .detail-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-input);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: var(--accent-light);
+        flex-shrink: 0;
+      }
+
+      .detail-content {
+        flex: 1;
+      }
+
+      .detail-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+      }
+
+      .detail-value {
+        font-size: 0.92rem;
+        color: var(--text-primary);
+        font-weight: 500;
+        word-break: break-word;
+        line-height: 1.5;
+      }
+
+      /* QR Section */
+      .qr-section {
+        margin-top: 16px;
+        padding: 16px;
+        background: var(--bg-glass);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .qr-canvas {
+        border-radius: 8px;
+        background: #fff;
+        padding: 6px;
+      }
+
+      .qr-info {
+        flex: 1;
+      }
+
+      .qr-info p {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+
+      .qr-id {
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: var(--accent-light);
+        word-break: break-all;
+      }
+
+      /* Lifecycle selector in modal */
+      .lifecycle-selector {
+        margin-top: 16px;
+      }
+
+      .lifecycle-selector label {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: block;
+      }
+
+      .lc-select {
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-family: var(--font);
+        font-size: 0.88rem;
+        outline: none;
+        transition: var(--transition);
+        cursor: pointer;
+      }
+
+      .lc-select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+      }
+
+      .lc-select option {
+        background: var(--bg-secondary);
+      }
+
+      /* ══════════════════════════════════════
+         TOAST NOTIFICATIONS
+         ══════════════════════════════════════ */
+      .toast-container {
+        position: fixed;
+        top: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        pointer-events: none;
+        width: max-content;
+        max-width: 90vw;
+      }
+
+      .toast {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-hover);
+        border-radius: var(--radius-sm);
+        padding: 13px 22px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        box-shadow: var(--shadow-md);
+        animation: toastIn 0.4s ease-out;
+        pointer-events: auto;
+        min-width: 280px;
+        font-family: var(--font);
+      }
+
+      .toast.removing {
+        animation: toastOut 0.3s ease-in forwards;
+      }
+
+      .toast.success {
+        border-right: 3px solid var(--status-done);
+      }
+
+      .toast.success i {
+        color: var(--status-done);
+      }
+
+      .toast.error {
+        border-right: 3px solid var(--danger);
+      }
+
+      .toast.error i {
+        color: var(--danger);
+      }
+
+      .toast.info {
+        border-right: 3px solid var(--status-progress);
+      }
+
+      .toast.info i {
+        color: var(--status-progress);
+      }
+
+      .toast.new-req {
+        border-right: 3px solid var(--accent);
+        border-color: rgba(168, 85, 247, 0.4);
+      }
+
+      .toast.new-req i {
+        color: var(--accent-light);
+      }
+
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px) scale(0.95);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes toastOut {
+        from {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+
+        to {
+          opacity: 0;
+          transform: translateY(-20px) scale(0.95);
+        }
+      }
+
+      /* ══════════════════════════════════════
+         NOTIFICATION BELL
+         ══════════════════════════════════════ */
+      .notif-btn {
+        position: relative;
+        width: 42px;
+        height: 42px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        transition: var(--transition);
+      }
+
+      .notif-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent-light);
+      }
+
+      .notif-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--danger);
+        color: #fff;
+        font-size: 0.65rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        display: none;
+      }
+
+      .notif-badge.show {
+        display: flex;
+        animation: badgePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes badgePop {
+        from {
+          transform: scale(0);
+        }
+
+        to {
+          transform: scale(1);
+        }
+      }
+
+      /* ══════════════════════════════════════
+         RESPONSIVE
+         ══════════════════════════════════════ */
+      @media (max-width: 1024px) {
+        .stats-bar {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .dashboard-container {
+          padding: 14px;
+        }
+
+        .dashboard-header {
+          padding: 18px 20px;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .header-text h1 {
+          font-size: 1.2rem;
+        }
+
+        .header-actions {
+          width: 100%;
+          flex-wrap: wrap;
+        }
+
+        .stats-bar {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+
+        .stat-card {
+          padding: 15px;
+        }
+
+        .toolbar {
+          padding: 13px 15px;
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .search-box {
+          min-width: unset;
+        }
+
+        .filter-btns {
+          overflow-x: auto;
+          pb: 4px;
+          scrollbar-width: none;
+        }
+
+        .cards-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .card-body {
+          padding: 15px;
+        }
+
+        .card-header {
+          padding: 13px 15px 11px;
+        }
+
+        .card-footer {
+          padding: 11px 15px;
+          flex-direction: column;
+          gap: 9px;
+          align-items: flex-start;
+        }
+
+        .card-actions {
+          width: 100%;
+          justify-content: flex-end;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .stats-bar {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+
+        .stat-card {
+          padding: 13px;
+        }
+
+        .stat-info h3 {
+          font-size: 1.2rem;
+        }
+
+        .stat-info p {
+          font-size: 0.72rem;
+        }
+
+        .modal-box {
+          padding: 22px 18px;
+        }
+
+        .details-header,
+        .details-body {
+          padding: 18px 18px;
+        }
+      }
+
+      /* ══════════════════════════════════════
+         SCROLLBAR
+         ══════════════════════════════════════ */
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-hover);
+        border-radius: 3px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent);
+      }
+
+      /* Shimmer loading */
+      .stat-loading {
+        background: linear-gradient(
+          90deg,
+          var(--bg-input) 25%,
+          rgba(255, 255, 255, 0.08) 50%,
+          var(--bg-input) 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s ease-in-out infinite;
+        border-radius: 4px;
+        height: 26px;
+        width: 46px;
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      /* Inactivity warning overlay */
+      .inactivity-warning {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(249, 115, 22, 0.95);
+        color: #fff;
+        padding: 12px 24px;
+        border-radius: var(--radius-sm);
+        font-weight: 700;
+        font-size: 0.9rem;
+        z-index: 10001;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        box-shadow: var(--shadow-md);
+        animation: toastIn 0.3s ease-out;
+      }
+
+      .inactivity-warning.show {
+        display: flex;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Inactivity Warning -->
+    <div class="inactivity-warning" id="inactivityWarning">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span id="inactivityText"
+        >سيتم تسجيل خروجك خلال 60 ثانية بسبب عدم النشاط</span
+      >
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+      <div class="modal-box">
+        <div class="modal-icon"><i class="bi bi-trash3"></i></div>
+        <h3>تأكيد حذف الطلب</h3>
+        <p>
+          هل أنت متأكد من حذف هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء بعد
+          التأكيد.
+        </p>
+        <div class="modal-actions">
+          <button class="btn btn-danger" id="confirmDeleteBtn">
+            <i class="bi bi-trash3"></i>
+            <span class="btn-label">نعم، احذف</span>
+            <span class="spinner"></span>
+          </button>
+          <button class="btn btn-outline" id="cancelDeleteBtn">
+            <i class="bi bi-x-lg"></i> إلغاء
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Request Details Modal -->
+    <div class="modal-overlay details-modal" id="detailsModal">
+      <div class="modal-box">
+        <div class="details-header">
+          <h3 id="detailsTitle">تفاصيل الطلب</h3>
+          <button class="close-modal-btn" id="closeDetailsBtn">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="details-body" id="detailsBody">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard-container">
+      <!-- Header -->
+      <header class="dashboard-header" id="dashboardHeader">
+        <div class="header-info">
+          <div class="header-icon"><i class="bi bi-grid-1x2"></i></div>
+          <div class="header-text">
+            <h1>
+              لوحة التحكم
+              <span class="admin-badge"
+                ><span class="online-dot"></span> مباشر</span
+              >
+            </h1>
+            <p id="adminEmail">إدارة طلبات الصيانة – LG Keroo</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <!-- Notification Bell -->
+          <div class="notif-btn" id="notifBtn" title="الإشعارات">
+            <i class="bi bi-bell"></i>
+            <span class="notif-badge" id="notifBadge">0</span>
+          </div>
+          <!-- Sort Toggle -->
+          <button class="sort-btn" id="sortBtn" title="ترتيب حسب التاريخ">
+            <i class="bi bi-sort-down sort-icon" id="sortIcon"></i>
+            <span id="sortLabel">الأحدث أولاً</span>
+          </button>
+          <!-- Refresh -->
+          <button
+            class="btn btn-primary"
+            id="refreshBtn"
+            title="تحديث البيانات"
+          >
+            <i class="bi bi-arrow-clockwise"></i>
+            <span class="btn-label">تحديث</span>
+            <span class="spinner"></span>
+          </button>
+          <!-- Requests Page -->
+          <a
+            href="./repair.html"
+            class="btn btn-outline"
+            title="صفحة طلب الصيانة"
+          >
+            <i class="bi bi-plus-lg"></i> صفحة الطلبات
+          </a>
+          <!-- Logout -->
+          <button class="btn btn-danger" id="logoutBtn" title="تسجيل الخروج">
+            <i class="bi bi-box-arrow-right"></i> خروج
+          </button>
+        </div>
+        <div class="inactivity-bar">
+          <div class="inactivity-fill" id="inactivityFill"></div>
+        </div>
+      </header>
+
+      <!-- Stats Bar -->
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-card total" data-filter="all">
+          <div class="stat-icon"><i class="bi bi-inbox"></i></div>
+          <div class="stat-info">
+            <h3 id="statTotal">
+              <div class="stat-loading"></div>
+            </h3>
+            <p>إجمالي الطلبات</p>
+          </div>
+        </div>
+        <div class="stat-card pending" data-filter="pending">
+          <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+          <div class="stat-info">
+            <h3 id="statPending">
+              <div class="stat-loading"></div>
+            </h3>
+            <p>قيد الانتظار / جديد</p>
+          </div>
+        </div>
+        <div class="stat-card progress" data-filter="diagnosing">
+          <div class="stat-icon"><i class="bi bi-gear"></i></div>
+          <div class="stat-info">
+            <h3 id="statProgress">
+              <div class="stat-loading"></div>
+            </h3>
+            <p>قيد التنفيذ</p>
+          </div>
+        </div>
+        <div class="stat-card done" data-filter="closed">
+          <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+          <div class="stat-info">
+            <h3 id="statDone">
+              <div class="stat-loading"></div>
+            </h3>
+            <p>مكتمل / مغلق</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar" id="toolbar">
+        <!-- Search -->
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="🔍 ابحث بالاسم أو رقم الهاتف..."
+            autocomplete="off"
+          />
+          <i class="bi bi-search"></i>
+        </div>
+        <!-- Date filter -->
+        <div class="date-filter">
+          <label for="dateFilter">فلتر التاريخ</label>
+          <input type="date" id="dateFilter" title="فلتر حسب تاريخ الطلب" />
+        </div>
+        <!-- Status filters -->
+        <div class="filter-btns" id="filterBtns">
+          <button class="filter-btn active" data-filter="all">
+            <i class="bi bi-grid-3x3-gap"></i> الكل
+          </button>
+          <button
+            class="filter-btn"
+            data-filter="quick"
+            style="border-color: #eab308; color: #facc15"
+          >
+            <i class="bi bi-lightning-fill"></i> طلبات سريعة
+          </button>
+          <button class="filter-btn" data-filter="new">
+            <i class="bi bi-star"></i> جديد
+          </button>
+          <button class="filter-btn" data-filter="assigned">
+            <i class="bi bi-person-check"></i> معين
+          </button>
+          <button class="filter-btn" data-filter="pickedup">
+            <i class="bi bi-box-arrow-in-down"></i> استلم
+          </button>
+          <button class="filter-btn" data-filter="diagnosing">
+            <i class="bi bi-search"></i> تشخيص
+          </button>
+          <button class="filter-btn" data-filter="waitparts">
+            <i class="bi bi-hourglass-split"></i> انتظار قطع
+          </button>
+          <button class="filter-btn" data-filter="fixed">
+            <i class="bi bi-tools"></i> تم الإصلاح
+          </button>
+          <button class="filter-btn" data-filter="delivered">
+            <i class="bi bi-check2-circle"></i> تم التسليم
+          </button>
+          <button class="filter-btn" data-filter="closed">
+            <i class="bi bi-lock"></i> مغلق
+          </button>
+          <!-- Legacy -->
+          <button class="filter-btn" data-filter="pending">
+            <i class="bi bi-clock"></i> قيد الانتظار
+          </button>
+          <button class="filter-btn" data-filter="in-progress">
+            <i class="bi bi-gear"></i> قيد التنفيذ
+          </button>
+          <button class="filter-btn" data-filter="done">
+            <i class="bi bi-check2-all"></i> مكتمل
+          </button>
+        </div>
+        <!-- Result count -->
+        <div class="result-count" id="resultCount">تحميل...</div>
+      </div>
+
+      <!-- Cards Container -->
+      <div id="cardsContainer">
+        <div class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>جاري تحميل الطلبات...</p>
+        </div>
+      </div>
+    </div>
+    <!-- /dashboard-container -->
+
+    <!-- ═══════════════ FIREBASE + APP LOGIC ═══════════════ -->
+    <script type="module">
+      // ──── Firebase Imports ────
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import {
+        getAuth,
+        onAuthStateChanged,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+      import {
+        getFirestore,
+        collection,
+        doc,
+        updateDoc,
+        deleteDoc,
+        query,
+        orderBy,
+        onSnapshot,
+        where,
+        getDocs,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      // ──── 🔑  Firebase Config — replace with your own ────
+      const firebaseConfig = {
+        apiKey: "AIzaSyDcLaPT4ymWjqQ76lAeXaRFUrIHdcgR4X8",
+        authDomain: "contact-lg.firebaseapp.com",
+        projectId: "contact-lg",
+        storageBucket: "contact-lg.firebasestorage.app",
+        messagingSenderId: "1007440567921",
+        appId: "1:1007440567921:web:d19b812c5da5f87ecf45d0",
+        measurementId: "G-ZG66H6CTNB",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      // ══════════════════════════════════════
+      //  LIFECYCLE STATUS MAP
+      // ══════════════════════════════════════
+      const STATUSES = {
+        new: { label: "جديد 🆕", cls: "new", step: 0 },
+        assigned: { label: "معين 👨‍🔧", cls: "assigned", step: 1 },
+        pickedup: { label: "تم الاستلام 📦", cls: "pickedup", step: 2 },
+        diagnosing: { label: "تشخيص 🔍", cls: "diagnosing", step: 3 },
+        waitparts: { label: "انتظار قطع ⏳", cls: "waitparts", step: 4 },
+        fixed: { label: "تم الإصلاح 🔧", cls: "fixed", step: 5 },
+        delivered: { label: "تم التسليم ✅", cls: "delivered", step: 6 },
+        closed: { label: "مغلق 🔒", cls: "closed", step: 7 },
+        // Legacy
+        pending: { label: "قيد الانتظار ⏳", cls: "pending", step: 0 },
+        "in-progress": { label: "قيد التنفيذ ⚙️", cls: "in-progress", step: 3 },
+        done: { label: "مكتمل ✅", cls: "done", step: 7 },
+      };
+      const STATUS_ORDER = [
+        "new",
+        "assigned",
+        "pickedup",
+        "diagnosing",
+        "waitparts",
+        "fixed",
+        "delivered",
+        "closed",
+      ];
+
+      // ══════════════════════════════════════
+      //  APP STATE
+      // ══════════════════════════════════════
+      let allRequests = [];
+      let currentFilter = "all";
+      let searchQuery = "";
+      let dateFilter = "";
+      let sortDesc = true; // newest first
+      let deleteTargetId = null;
+      let detailsTargetRequest = null;
+      let unsubscribeSnapshot = null;
+      let newCount = 0; // unread new arrivals
+      let previousIds = new Set(); // for detecting new docs
+
+      // ══════════════════════════════════════
+      //  DOM REFS
+      // ══════════════════════════════════════
+      const cardsContainer = document.getElementById("cardsContainer");
+      const searchInput = document.getElementById("searchInput");
+      const dateFilterEl = document.getElementById("dateFilter");
+      const filterBtns = document.querySelectorAll(".filter-btn");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const sortBtn = document.getElementById("sortBtn");
+      const sortLabel = document.getElementById("sortLabel");
+      const sortIcon = document.getElementById("sortIcon");
+      const resultCount = document.getElementById("resultCount");
+      const notifBadge = document.getElementById("notifBadge");
+      const adminEmailEl = document.getElementById("adminEmail");
+
+      const statTotal = document.getElementById("statTotal");
+      const statPending = document.getElementById("statPending");
+      const statProgress = document.getElementById("statProgress");
+      const statDone = document.getElementById("statDone");
+
+      const deleteModal = document.getElementById("deleteModal");
+      const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+      const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+
+      const detailsModal = document.getElementById("detailsModal");
+      const closeDetailsBtn = document.getElementById("closeDetailsBtn");
+      const detailsBody = document.getElementById("detailsBody");
+      const detailsTitle = document.getElementById("detailsTitle");
+
+      // ══════════════════════════════════════
+      //  HELPERS
+      // ══════════════════════════════════════
+      function normalizeBrandConfig(value) {
+        return String(value || "all")
+          .toLowerCase()
+          .trim();
+      }
+
+      const BRAND_ALIASES = {
+        lg: "lg",
+        samsung: "samsung",
+        kiriazi: "kiriazi",
+        kriayzi: "kiriazi", // تصحيح أي كتابة قديمة غلط
+        كريازي: "kiriazi",
+        whitepoint: "whitepoint",
+        white_point: "whitepoint",
+        "white point": "whitepoint",
+        all: "all",
+      };
+
+      function resolveBrandKey(value) {
+        const normalized = normalizeBrandConfig(value);
+        return BRAND_ALIASES[normalized] || normalized;
+      }
+
+      function normalizeUrgentValue(value) {
+        const normalized = String(value ?? "")
+          .trim()
+          .toLowerCase();
+        return (
+          value === true ||
+          value === 1 ||
+          value === 3 ||
+          normalized === "true" ||
+          normalized === "1" ||
+          normalized === "3" ||
+          normalized === "yes" ||
+          normalized === "urgent" ||
+          normalized === "quick" ||
+          normalized === "عاجل" ||
+          normalized === "مستعجل"
+        );
+      }
+
+      function isUrgentRequest(request) {
+        // نعتمد على الحقل الموحد "isUrgent" الذي تم معالجته أو نفحص الحقول الممكنة مباشرة إذا لم تتم المعالجة
+        return (
+          request?.isUrgent === true ||
+          normalizeUrgentValue(request?.urgent) ||
+          normalizeUrgentValue(request?.urgant) ||
+          normalizeUrgentValue(request?.urgentService) ||
+          normalizeUrgentValue(request?.quickService) ||
+          normalizeUrgentValue(request?.type) ||
+          normalizeUrgentValue(request?.requestType) ||
+          normalizeUrgentValue(request?.serviceType) ||
+          normalizeUrgentValue(request?.orderType)
+        );
+      }
+
+      function getSafeValue(...values) {
+        for (const value of values) {
+          if (value !== undefined && value !== null && value !== "")
+            return value;
+        }
+        return "غير محدد";
+      }
+
+      function getUrgentLabel(request) {
+        return isUrgentRequest(request) ? "🚀 خدمة عاجلة" : "🟢 طلب عادي";
+      }
+
+      function requestMatchesActiveBrand(requestBrand, activeBrand) {
+        if (activeBrand === "all") return true;
+        return resolveBrandKey(requestBrand) === activeBrand;
+      }
+
+      // ══════════════════════════════════════
+      //  FETCH REQUESTS
+      // ══════════════════════════════════════
+      async function startRealtimeListener() {
+        // تم تعديل الوظيفة لتستخدم فلترة البراند بشكل موحد وصحيح
+        const brandConfig = resolveBrandKey(localStorage.getItem("orderType"));
+
+        let q = query(
+          collection(db, "repairRequests"),
+          orderBy("createdAt", "desc"),
+        );
+
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+        showLoading();
+        let isInitial = true;
+
+        unsubscribeSnapshot = onSnapshot(
+          q,
+          (snapshot) => {
+            const newRequests = [];
+
+            if (!isInitial) {
+              snapshot.docChanges().forEach((change) => {
+                if (change.type === "added") {
+                  const changedData = change.doc.data();
+                  if (
+                    !requestMatchesActiveBrand(changedData.brand, brandConfig)
+                  )
+                    return;
+
+                  playNotifSound();
+                  showToast("تنبيه: وصل طلب صيانة جديد!", "new-req");
+                  newCount++;
+                  showBadge(newCount);
+                }
+              });
+            }
+
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+
+              // فلترة البراند هنا بشكل آمن
+              if (!requestMatchesActiveBrand(data.brand, brandConfig)) return;
+
+              newRequests.push({
+                ...data,
+                id: docSnap.id,
+                name: data.name || data.fullName || "غير متوفر",
+                phone: data.phone || data.phoneNumber || "",
+                address: data.address || data.detailedAddress || "غير متوفر",
+                device: data.device || data.deviceType || "غير متوفر",
+                fault: data.fault || data.problemType || data.issueType || "غير محدد",
+                description: data.description || data.problemDescription || data.problem || data.desc || "",
+                date: data.date || data.visitDate || "غير محدد",
+                time: data.time || data.visitTime || "غير محدد",
+                urgent:
+                  normalizeUrgentValue(data.urgent) ||
+                  normalizeUrgentValue(data.urgant) ||
+                  normalizeUrgentValue(data.urgentService) ||
+                  normalizeUrgentValue(data.quickService) ||
+                  normalizeUrgentValue(data.isUrgent) ||
+                  normalizeUrgentValue(data.type) ||
+                  normalizeUrgentValue(data.requestType) ||
+                  normalizeUrgentValue(data.serviceType) ||
+                  normalizeUrgentValue(data.orderType),
+                brand: data.brand || "unknown",
+                status: data.status || "new",
+                createdAt: data.createdAt || data.createdat || null,
+              });
+            });
+
+            if (isInitial && previousIds.size === 0) {
+              newRequests.forEach((r) => previousIds.add(r.id));
+            }
+
+            allRequests = newRequests;
+            updateStats();
+            renderCards();
+            isInitial = false;
+          },
+          (error) => {
+            console.error("Snapshot error:", error);
+            showToast("خطأ في تحديث البيانات اللحظي", "error");
+          },
+        );
+      }
+
+      // ══════════════════════════════════════
+      //  STATS
+      // ══════════════════════════════════════
+      function updateStats() {
+        const total = allRequests.length;
+        // "pending" = new + pending + assigned
+        const pending = allRequests.filter((r) =>
+          ["new", "assigned", "pending"].includes(r.status || "new"),
+        ).length;
+        // "progress" = pickedup + diagnosing + waitparts + fixed + in-progress
+        const progress = allRequests.filter((r) =>
+          [
+            "pickedup",
+            "diagnosing",
+            "waitparts",
+            "fixed",
+            "in-progress",
+          ].includes(r.status),
+        ).length;
+        // "done" = delivered + closed + done
+        const done = allRequests.filter((r) =>
+          ["delivered", "closed", "done"].includes(r.status),
+        ).length;
+
+        animateNumber(statTotal, total);
+        animateNumber(statPending, pending);
+        animateNumber(statProgress, progress);
+        animateNumber(statDone, done);
+      }
+
+      function animateNumber(el, target) {
+        el.textContent = "0";
+        const dur = 600,
+          start = performance.now();
+        function update(now) {
+          const p = Math.min((now - start) / dur, 1);
+          const e = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(e * target);
+          if (p < 1) requestAnimationFrame(update);
+        }
+        requestAnimationFrame(update);
+      }
+
+      // ══════════════════════════════════════
+      //  RENDER CARDS
+      // ══════════════════════════════════════
+      function renderCards() {
+        let filtered = [...allRequests];
+
+        // Status/Type filter
+        if (currentFilter !== "all") {
+          if (currentFilter === "quick") {
+            filtered = filtered.filter(
+              (r) => r.type === "quick" || isUrgentRequest(r),
+            );
+          } else {
+            filtered = filtered.filter(
+              (r) => (r.status || "new") === currentFilter,
+            );
+          }
+        }
+
+        // Search filter
+        if (searchQuery.trim()) {
+          const q = searchQuery.trim().toLowerCase();
+          filtered = filtered.filter(
+            (r) =>
+              String(r.phone || "").includes(q) ||
+              String(r.name || "")
+                .toLowerCase()
+                .includes(q) ||
+              String(r.address || "")
+                .toLowerCase()
+                .includes(q) ||
+              String(r.device || "")
+                .toLowerCase()
+                .includes(q) ||
+              String(r.fault || "")
+                .toLowerCase()
+                .includes(q) ||
+              String(r.description || "")
+                .toLowerCase()
+                .includes(q) ||
+              String(r.date || "")
+                .toLowerCase()
+                .includes(q) ||
+              String(r.time || "")
+                .toLowerCase()
+                .includes(q),
+          );
+        }
+
+        // Date filter (fixing UTC mismatch by using local format)
+        if (dateFilter) {
+          filtered = filtered.filter((r) => {
+            if (!r.createdAt) return false;
+            const d = r.createdAt.toDate
+              ? r.createdAt.toDate()
+              : new Date(r.createdAt);
+
+            // Format YYYY-MM-DD locally to match input[type="date"]
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            const localDateStr = `${year}-${month}-${day}`;
+
+            return localDateStr === dateFilter;
+          });
+        }
+
+        // Sort
+        filtered.sort((a, b) => {
+          const da = a.createdAt?.toDate
+            ? a.createdAt.toDate()
+            : new Date(a.createdAt || 0);
+          const db2 = b.createdAt?.toDate
+            ? b.createdAt.toDate()
+            : new Date(b.createdAt || 0);
+          return sortDesc ? db2 - da : da - db2;
+        });
+
+        resultCount.innerHTML = `عرض <span>${filtered.length}</span> من ${allRequests.length} طلب`;
+
+        if (filtered.length === 0) {
+          cardsContainer.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+          <h3>لا توجد طلبات</h3>
+          <p>${searchQuery || dateFilter ? "لم يتم العثور على نتائج مطابقة" : "لم يتم تقديم أي طلبات بعد"}</p>
+        </div>`;
+          return;
+        }
+
+        const html = `<div class="cards-grid">${filtered.map((r, i) => createCardHTML(r, i)).join("")}</div>`;
+        cardsContainer.innerHTML = html;
+
+        // Stagger animation
+        cardsContainer.querySelectorAll(".request-card").forEach((card, i) => {
+          card.style.animationDelay = `${i * 0.05}s`;
+        });
+
+        attachCardListeners();
+      }
+
+      // ══════════════════════════════════════
+      //  CREATE CARD HTML
+      // ══════════════════════════════════════
+      function createCardHTML(request, index) {
+        const status = request.status || "new";
+        const statusInfo = STATUSES[status] || STATUSES.new;
+        const shortId = request.id.substring(0, 8).toUpperCase();
+        const dateStr = formatDate(request.createdAt);
+        const currentStep = statusInfo.step ?? 0;
+        const isNew =
+          !previousIds.has(request.id) && previousIds.size === 0
+            ? false
+            : !previousIds.has(request.id);
+        const urgentLabel = getUrgentLabel(request);
+
+        // Lifecycle progress dots
+        const lcDots = STATUS_ORDER.map((s, i) => {
+          let cls = "";
+          if (i < currentStep) cls = "done";
+          else if (i === currentStep) cls = "active";
+          return `<div class="lc-step ${cls}" title="${STATUSES[s].label}"></div>`;
+        }).join("");
+
+        // Status dropdown options
+        const dropdownOptions =
+          STATUS_ORDER.map(
+            (s) =>
+              `<button class="status-option" data-status="${s}" data-id="${request.id}">
+          <span class="dot" style="background:var(--s-${s === "new" ? "new" : s})"></span>
+          ${STATUSES[s].label}
+        </button>`,
+          ).join("") +
+          `
+        <button class="status-option" data-status="pending" data-id="${request.id}">
+          <span class="dot" style="background:var(--status-pending)"></span>
+          قيد الانتظار (قديم)
+        </button>
+        <button class="status-option" data-status="in-progress" data-id="${request.id}">
+          <span class="dot" style="background:var(--status-progress)"></span>
+          قيد التنفيذ (قديم)
+        </button>
+        <button class="status-option" data-status="done" data-id="${request.id}">
+          <span class="dot" style="background:var(--status-done)"></span>
+          مكتمل (قديم)
+        </button>`;
+
+        return `
+        <div class="request-card${isNew ? " new-arrival" : ""}" data-id="${request.id}">
+          <div class="card-header">
+            <div class="card-id">
+              <i class="bi bi-hash"></i>${shortId}
+              ${isUrgentRequest(request) ? '<span class="status-badge" style="background:rgba(239, 68, 68, 0.18);color:#ef4444;font-size:0.75rem;padding:3px 8px;border-radius:12px;margin-right:8px;border:1px solid rgba(239,68,68,0.35);"><i class="bi bi-lightning-fill"></i> خدمة عاجلة</span>' : ""}
+            </div>
+            <div class="status-wrapper" style="position:relative;">
+              <div class="status-badge ${statusInfo.cls}"
+                   data-id="${request.id}" data-current="${status}">
+                ${statusInfo.label}
+              </div>
+              <div class="status-dropdown" id="dropdown-${request.id}">
+                ${dropdownOptions}
+              </div>
+            </div>
+          </div>
+
+          <div class="lifecycle-bar">${lcDots}</div>
+
+          <div class="card-body">
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-person"></i></div>
+              <div class="field-content">
+                <div class="field-label">الاسم</div>
+                <div class="field-value">${escapeHtml(request.name)}</div>
+              </div>
+            </div>
+
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-telephone"></i></div>
+              <div class="field-content">
+                <div class="field-label">رقم الهاتف</div>
+                <div class="field-value" dir="ltr" style="text-align:right">${escapeHtml(request.phone)}</div>
+              </div>
+            </div>
+
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-geo-alt"></i></div>
+              <div class="field-content">
+                <div class="field-label">العنوان التفصيلي</div>
+                <div class="field-value">${escapeHtml(request.address)}</div>
+              </div>
+            </div>
+
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-cpu"></i></div>
+              <div class="field-content">
+                <div class="field-label">نوع الجهاز</div>
+                <div class="field-value">${escapeHtml(request.device)}</div>
+              </div>
+            </div>
+
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-exclamation-triangle"></i></div>
+              <div class="field-content">
+                <div class="field-label">نوع العطل</div>
+                <div class="field-value">${escapeHtml(request.fault)}</div>
+              </div>
+            </div>
+
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-chat-text"></i></div>
+              <div class="field-content">
+                <div class="field-label">وصف المشكلة</div>
+                <div class="field-value">${escapeHtml(request.description)}</div>
+              </div>
+            </div>
+
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-calendar-event"></i></div>
+              <div class="field-content">
+                <div class="field-label">الزيارة المفضلة</div>
+                <div class="field-value">${escapeHtml(request.date)}</div>
+              </div>
+            </div>
+
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-clock"></i></div>
+              <div class="field-content">
+                <div class="field-label">الوقت المفضل</div>
+                <div class="field-value">${escapeHtml(request.time)}</div>
+              </div>
+            </div>
+
+            <div class="card-field">
+              <div class="field-icon"><i class="bi bi-lightning"></i></div>
+              <div class="field-content">
+                <div class="field-label">نوع الخدمة</div>
+                <div class="field-value">${urgentLabel}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="card-date"><i class="bi bi-calendar3"></i>${dateStr}</div>
+            <div class="card-actions">
+              <button class="btn btn-outline btn-sm details-btn" data-id="${request.id}" title="عرض التفاصيل">
+                <i class="bi bi-eye"></i>
+              </button>
+              <a href="tel:${escapeHtml(request.phone)}" class="btn btn-outline btn-sm" title="اتصال">
+                <i class="bi bi-telephone-outbound"></i>
+              </a>
+              <button class="btn btn-danger btn-sm delete-btn" data-id="${request.id}" title="حذف">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // ══════════════════════════════════════
+      //  CARD EVENT LISTENERS
+      // ══════════════════════════════════════
+      function attachCardListeners() {
+        // Status badge → dropdown
+        document.querySelectorAll(".status-badge").forEach((badge) => {
+          badge.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = badge.dataset.id;
+            document
+              .querySelectorAll(".status-dropdown.active")
+              .forEach((dd) => {
+                if (dd.id !== `dropdown-${id}`) dd.classList.remove("active");
+              });
+            document
+              .getElementById(`dropdown-${id}`)
+              ?.classList.toggle("active");
+          });
+        });
+
+        // Status option click
+        document.querySelectorAll(".status-option").forEach((opt) => {
+          opt.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            await updateRequestStatus(opt.dataset.id, opt.dataset.status);
+          });
+        });
+
+        // Delete button
+        document.querySelectorAll(".delete-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            deleteTargetId = btn.dataset.id;
+            deleteModal.classList.add("active");
+          });
+        });
+
+        // Details button
+        document.querySelectorAll(".details-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const req = allRequests.find((r) => r.id === btn.dataset.id);
+            if (req) openDetailsModal(req);
+          });
+        });
+
+        // Card click → details
+        document.querySelectorAll(".request-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const req = allRequests.find((r) => r.id === card.dataset.id);
+            if (req) openDetailsModal(req);
+          });
+        });
+      }
+
+      document.addEventListener("click", () => {
+        document
+          .querySelectorAll(".status-dropdown.active")
+          .forEach((dd) => dd.classList.remove("active"));
+      });
+
+      // ══════════════════════════════════════
+      //  DETAILS MODAL
+      // ══════════════════════════════════════
+      function openDetailsModal(req) {
+        detailsTargetRequest = req;
+        const status = req.status || "new";
+        const statusInfo = STATUSES[status] || STATUSES.new;
+        const urgentLabel = getUrgentLabel(req);
+
+        detailsTitle.textContent = `طلب #${req.id.substring(0, 8).toUpperCase()}`;
+
+        detailsBody.innerHTML = `
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-person-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">الاسم الكامل</div>
+            <div class="detail-value">${escapeHtml(req.name)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-telephone-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">رقم الهاتف</div>
+            <div class="detail-value" dir="ltr" style="text-align:right">${escapeHtml(req.phone)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-geo-alt-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">العنوان</div>
+            <div class="detail-value">${escapeHtml(req.address)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-cpu-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">نوع الجهاز</div>
+            <div class="detail-value">${escapeHtml(req.device)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">نوع العطل</div>
+            <div class="detail-value">${escapeHtml(req.fault)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-chat-text-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">وصف المشكلة</div>
+            <div class="detail-value">${escapeHtml(req.description)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-calendar-event-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">تاريخ الزيارة المفضل</div>
+            <div class="detail-value">${escapeHtml(req.date)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-clock-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">الوقت المفضل</div>
+            <div class="detail-value">${escapeHtml(req.time)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-lightning-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">نوع الخدمة</div>
+            <div class="detail-value">${urgentLabel}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-circle-fill" style="color:var(--accent-light)"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">الحالة الحالية</div>
+            <div class="detail-value">
+              <span class="status-badge ${statusInfo.cls}" style="cursor:default">${statusInfo.label}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-calendar-fill"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">تاريخ الطلب</div>
+            <div class="detail-value">${formatDate(req.createdAt)}</div>
+          </div>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-icon"><i class="bi bi-hash"></i></div>
+          <div class="detail-content">
+            <div class="detail-label">معرف الطلب</div>
+            <div class="detail-value" style="font-family:monospace;font-size:0.78rem;color:var(--text-muted)">${req.id}</div>
+          </div>
+        </div>
+
+        <!-- Lifecycle status changer -->
+        <div class="lifecycle-selector">
+          <label>تغيير مرحلة الطلب</label>
+          <select class="lc-select" id="modalStatusSelect">
+            ${STATUS_ORDER.map(
+              (s) =>
+                `<option value="${s}" ${status === s ? "selected" : ""}>${STATUSES[s].label}</option>`,
+            ).join("")}
+            <option value="pending"     ${status === "pending" ? "selected" : ""}>قيد الانتظار (قديم)</option>
+            <option value="in-progress" ${status === "in-progress" ? "selected" : ""}>قيد التنفيذ (قديم)</option>
+            <option value="done"        ${status === "done" ? "selected" : ""}>مكتمل (قديم)</option>
+          </select>
+          <button class="btn btn-primary" style="margin-top:10px;width:100%;justify-content:center" id="modalUpdateStatusBtn">
+            <i class="bi bi-arrow-repeat"></i> تحديث الحالة
+          </button>
+        </div>
+
+        <!-- QR Code -->
+        <div class="qr-section">
+          <canvas class="qr-canvas" id="qrCanvas" width="100" height="100"></canvas>
+          <div class="qr-info">
+            <p><i class="bi bi-qr-code"></i> كود QR للطلب — امسحه للوصول للتفاصيل</p>
+            <div class="qr-id">${req.id}</div>
+          </div>
+        </div>`;
+
+        detailsModal.classList.add("active");
+
+        // Generate QR
+        const qrCanvas = document.getElementById("qrCanvas");
+        if (typeof QRCode !== "undefined") {
+          QRCode.toCanvas(
+            qrCanvas,
+            req.id,
+            {
+              width: 100,
+              margin: 1,
+              color: { dark: "#1a1a2e", light: "#ffffff" },
+            },
+            () => {},
+          );
+        }
+
+        // Modal status update button
+        document
+          .getElementById("modalUpdateStatusBtn")
+          .addEventListener("click", async () => {
+            const sel = document.getElementById("modalStatusSelect");
+            const newStat = sel.value;
+            await updateRequestStatus(req.id, newStat);
+            detailsModal.classList.remove("active");
+          });
+      }
+
+      closeDetailsBtn.addEventListener("click", () =>
+        detailsModal.classList.remove("active"),
+      );
+      detailsModal.addEventListener("click", (e) => {
+        if (e.target === detailsModal) detailsModal.classList.remove("active");
+      });
+
+      // ══════════════════════════════════════
+      //  UPDATE STATUS
+      // ══════════════════════════════════════
+      async function updateRequestStatus(id, newStatus) {
+        try {
+          await updateDoc(doc(db, "repairRequests", id), { status: newStatus });
+          const idx = allRequests.findIndex((r) => r.id === id);
+          if (idx > -1) {
+            const oldStatus = allRequests[idx].status;
+            allRequests[idx].status = newStatus;
+            // Smart notification on status change
+            const info = STATUSES[newStatus] || { label: newStatus };
+            showToast(`تم تحديث الحالة إلى: ${info.label}`, "success");
+            if (oldStatus !== newStatus) {
+              const reqName = allRequests[idx].fullName;
+              console.log(
+                `📢 Status changed for ${reqName}: ${oldStatus} → ${newStatus}`,
+              );
+            }
+          }
+          updateStats();
+          renderCards();
+        } catch (err) {
+          console.error("Update error:", err);
+          showToast("خطأ في تحديث الحالة", "error");
+        }
+      }
+
+      // ══════════════════════════════════════
+      //  DELETE REQUEST
+      // ══════════════════════════════════════
+      async function deleteRequest(id) {
+        confirmDeleteBtn.classList.add("loading");
+        try {
+          await deleteDoc(doc(db, "repairRequests", id));
+          allRequests = allRequests.filter((r) => r.id !== id);
+          previousIds.delete(id);
+          updateStats();
+          renderCards();
+          deleteModal.classList.remove("active");
+          showToast("تم حذف الطلب بنجاح", "success");
+        } catch (err) {
+          console.error("Delete error:", err);
+          showToast("خطأ في حذف الطلب", "error");
+        } finally {
+          confirmDeleteBtn.classList.remove("loading");
+        }
+      }
+
+      // Delete modal events
+      confirmDeleteBtn.addEventListener("click", () => {
+        if (deleteTargetId) deleteRequest(deleteTargetId);
+      });
+      cancelDeleteBtn.addEventListener("click", () => {
+        deleteModal.classList.remove("active");
+        deleteTargetId = null;
+      });
+      deleteModal.addEventListener("click", (e) => {
+        if (e.target === deleteModal) {
+          deleteModal.classList.remove("active");
+          deleteTargetId = null;
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          deleteModal.classList.remove("active");
+          detailsModal.classList.remove("active");
+          deleteTargetId = null;
+        }
+      });
+
+      // ══════════════════════════════════════
+      //  SEARCH
+      // ══════════════════════════════════════
+      let searchTimeout;
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+          searchQuery = searchInput.value;
+          renderCards();
+          resetInactivity();
+        }, 250);
+      });
+
+      // ══════════════════════════════════════
+      //  DATE FILTER
+      // ══════════════════════════════════════
+      dateFilterEl.addEventListener("change", () => {
+        dateFilter = dateFilterEl.value;
+        renderCards();
+        resetInactivity();
+      });
+
+      // ══════════════════════════════════════
+      //  FILTER BUTTONS
+      // ══════════════════════════════════════
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentFilter = btn.dataset.filter;
+          renderCards();
+          resetInactivity();
+        });
+      });
+
+      // Stat cards act as filter shortcuts
+      document.querySelectorAll(".stat-card[data-filter]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const f = card.dataset.filter;
+          filterBtns.forEach((b) => {
+            b.classList.toggle("active", b.dataset.filter === f);
+          });
+          currentFilter = f;
+          renderCards();
+        });
+      });
+
+      // ══════════════════════════════════════
+      //  SORT TOGGLE
+      // ══════════════════════════════════════
+      sortBtn.addEventListener("click", () => {
+        sortDesc = !sortDesc;
+        sortLabel.textContent = sortDesc ? "الأحدث أولاً" : "الأقدم أولاً";
+        sortBtn.classList.toggle("asc", !sortDesc);
+        renderCards();
+        resetInactivity();
+      });
+
+      // ══════════════════════════════════════
+      //  REFRESH BUTTON
+      // ══════════════════════════════════════
+      refreshBtn.addEventListener("click", async () => {
+        refreshBtn.classList.add("loading");
+        startRealtimeListener();
+        setTimeout(() => refreshBtn.classList.remove("loading"), 1200);
+        resetInactivity();
+      });
+
+      // ══════════════════════════════════════
+      //  NOTIFICATION BELL
+      // ══════════════════════════════════════
+      function showBadge(count) {
+        notifBadge.textContent = count > 9 ? "9+" : count;
+        notifBadge.classList.add("show");
+      }
+      document.getElementById("notifBtn").addEventListener("click", () => {
+        newCount = 0;
+        notifBadge.classList.remove("show");
+        resetInactivity();
+      });
+
+      // ══════════════════════════════════════
+      //  NOTIFICATION SOUND
+      // ══════════════════════════════════════
+      function playNotifSound() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(
+            440,
+            ctx.currentTime + 0.3,
+          );
+          gain.gain.setValueAtTime(0.3, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.4);
+        } catch (e) {
+          /* audio not available */
+        }
+      }
+
+      // ══════════════════════════════════════
+      //  INACTIVITY AUTO-LOGOUT (10 min)
+      // ══════════════════════════════════════
+      const INACTIVITY_LIMIT = 10 * 60; // 10 minutes in seconds
+      const WARN_BEFORE = 60; // warn 60s before logout
+      let inactivityCounter = INACTIVITY_LIMIT;
+      let inactivityInterval = null;
+      const inactivityFill = document.getElementById("inactivityFill");
+      const inactivityWarning = document.getElementById("inactivityWarning");
+      const inactivityText = document.getElementById("inactivityText");
+
+      function resetInactivity() {
+        inactivityCounter = INACTIVITY_LIMIT;
+        inactivityWarning.classList.remove("show");
+        updateInactivityBar();
+      }
+
+      function updateInactivityBar() {
+        const pct = (inactivityCounter / INACTIVITY_LIMIT) * 100;
+        inactivityFill.style.width = pct + "%";
+        if (pct < 20) {
+          inactivityFill.style.background =
+            "linear-gradient(90deg,#ef4444,#f97316)";
+        } else {
+          inactivityFill.style.background =
+            "linear-gradient(90deg,var(--accent-dark),var(--accent))";
+        }
+      }
+
+      function startInactivityTimer() {
+        inactivityInterval = setInterval(() => {
+          inactivityCounter--;
+          updateInactivityBar();
+          if (inactivityCounter <= WARN_BEFORE) {
+            inactivityWarning.classList.add("show");
+            inactivityText.textContent = `سيتم تسجيل خروجك خلال ${inactivityCounter} ثانية بسبب عدم النشاط`;
+          }
+          if (inactivityCounter <= 0) {
+            clearInterval(inactivityInterval);
+            signOut(auth).finally(() => {
+              window.location.href = "login.html";
+            });
+          }
+        }, 1000);
+      }
+
+      // Reset on any user interaction
+      ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach(
+        (event) => {
+          document.addEventListener(event, resetInactivity, { passive: true });
+        },
+      );
+
+      // ══════════════════════════════════════
+      //  LOGOUT
+      // ══════════════════════════════════════
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        signOut(auth)
+          .then(() => {
+            window.location.href = "login.html";
+          })
+          .catch(() => showToast("خطأ في تسجيل الخروج", "error"));
+      });
+
+      // ══════════════════════════════════════
+      //  UTILITIES
+      // ══════════════════════════════════════
+      function showLoading() {
+        cardsContainer.innerHTML = `
+        <div class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>جاري تحميل الطلبات في الوقت الفعلي...</p>
+        </div>`;
+      }
+
+      function escapeHtml(text) {
+        const d = document.createElement("div");
+        d.textContent = String(text);
+        return d.innerHTML;
+      }
+
+      function formatDate(ts) {
+        if (!ts) return "غير محدد";
+        try {
+          if (typeof ts === "string") return ts;
+          if (typeof ts === "number")
+            return new Intl.DateTimeFormat("ar-EG", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            }).format(new Date(ts));
+
+          const d = ts.toDate ? ts.toDate() : new Date(ts);
+          if (Number.isNaN(d.getTime())) return String(ts);
+
+          return new Intl.DateTimeFormat("ar-EG", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(d);
+        } catch {
+          return String(ts) || "غير محدد";
+        }
+      }
+
+      function showToast(message, type = "info", duration = 3500) {
+        const container = document.getElementById("toastContainer");
+        const icons = {
+          success: "bi-check-circle-fill",
+          error: "bi-x-circle-fill",
+          info: "bi-info-circle-fill",
+          "new-req": "bi-bell-fill",
+        };
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="bi ${icons[type] || icons.info}"></i> ${message}`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add("removing");
+          setTimeout(() => toast.remove(), 350);
+        }, duration);
+      }
+
+      // ══════════════════════════════════════
+      //  INIT — AUTH GUARD
+      // ══════════════════════════════════════
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          // Show admin email
+          adminEmailEl.textContent = `مرحباً، ${user.email}`;
+          // Start realtime listener
+          startRealtimeListener();
+          // Start inactivity timer
+          startInactivityTimer();
+          console.log("✅ Authenticated:", user.email);
+        } else {
+          console.warn("❌ Not authenticated — redirecting...");
+          window.location.href = "login.html";
+        }
+      });
+    </script>
+  </body>
+</html>

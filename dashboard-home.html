@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختيار نوع الطلبات – لوحة التحكم</title>
+  <meta name="description" content="اختيار نوع طلبات الصيانة للوحة التحكم" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+    rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <style>
+    /* ══════════════════════════════════════
+       CSS RESET & VARIABLES (same as dashboard)
+       ══════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: rgba(22, 22, 35, 0.85);
+      --bg-card-hover: rgba(30, 30, 50, 0.95);
+      --bg-glass: rgba(255, 255, 255, 0.03);
+      --bg-input: rgba(255, 255, 255, 0.06);
+
+      --accent: #a855f7;
+      --accent-light: #c084fc;
+      --accent-dark: #7c3aed;
+      --accent-glow: rgba(168, 85, 247, 0.25);
+
+      --text-primary: #f1f1f6;
+      --text-secondary: #a1a1b5;
+      --text-muted: #6b6b80;
+
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.15);
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 40px var(--accent-glow);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+      --font: "Cairo", "Tajawal", sans-serif;
+
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: -50%;
+      right: -30%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 20s ease-in-out infinite;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: -40%;
+      left: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.06) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 25s ease-in-out infinite reverse;
+    }
+
+    @keyframes floatOrb {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      25% {
+        transform: translate(40px, -30px) scale(1.05);
+      }
+
+      50% {
+        transform: translate(-20px, 20px) scale(0.95);
+      }
+
+      75% {
+        transform: translate(30px, 40px) scale(1.02);
+      }
+    }
+
+    /* ══════════════════════════════════════
+       CONTAINER
+       ══════════════════════════════════════ */
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 28px;
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ══════════════════════════════════════
+       HEADER (same as dashboard)
+       ══════════════════════════════════════ */
+    .dashboard-header {
+      background: var(--bg-card);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 30px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-icon {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent-light));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .header-text p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-glow);
+      color: var(--accent-light);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+      animation: pulse-dot 2s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.6;
+        transform: scale(1.3);
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ══════════════════════════════════════
+       MAIN CONTENT - BRAND SELECTION
+       ══════════════════════════════════════ */
+    .brand-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+    }
+
+    .brand-title {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeUp 0.7s ease-out;
+    }
+
+    .brand-title h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent-light), #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-title p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 700px;
+      width: 100%;
+      animation: fadeUp 0.7s ease-out 0.15s both;
+    }
+
+    .brand-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), transparent);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .brand-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px var(--accent-glow);
+    }
+
+    .brand-card:hover::before {
+      opacity: 1;
+    }
+
+    .brand-card:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    .brand-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-card:nth-child(1) .brand-icon {
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+    }
+
+    .brand-card:nth-child(2) .brand-icon {
+      background: rgba(59, 130, 246, 0.12);
+      color: #3b82f6;
+    }
+
+    .brand-card:nth-child(3) .brand-icon {
+      background: rgba(16, 185, 129, 0.12);
+      color: #10b981;
+    }
+
+    .brand-card:nth-child(4) .brand-icon {
+      background: rgba(245, 158, 11, 0.12);
+      color: #f59e0b;
+    }
+
+    .brand-card:nth-child(5) .brand-icon {
+      background: var(--accent-glow);
+      color: var(--accent-light);
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* All Orders card spans full width */
+    .brand-card.all-orders {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      padding: 24px 32px;
+      gap: 18px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(168, 85, 247, 0.06));
+      border-color: rgba(168, 85, 247, 0.2);
+    }
+
+    .brand-card.all-orders .brand-text {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-card.all-orders .brand-name {
+      font-size: 1.15rem;
+    }
+
+    .brand-card.all-orders .brand-icon {
+      width: 56px;
+      height: 56px;
+      font-size: 1.4rem;
+    }
+
+    .brand-card.all-orders .arrow-icon {
+      margin-right: auto;
+      font-size: 1.2rem;
+      color: var(--accent-light);
+      position: relative;
+      z-index: 1;
+      transition: var(--transition);
+    }
+
+    .brand-card.all-orders:hover .arrow-icon {
+      transform: translateX(-6px);
+    }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+       ══════════════════════════════════════ */
+    @media(max-width:768px) {
+      .dashboard-container {
+        padding: 14px;
+      }
+
+      .dashboard-header {
+        padding: 18px 20px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-text h1 {
+        font-size: 1.2rem;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .brand-title h2 {
+        font-size: 1.4rem;
+      }
+
+      .brand-title p {
+        font-size: 0.88rem;
+      }
+
+      .brands-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .brand-card {
+        padding: 24px 16px;
+      }
+
+      .brand-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 1.3rem;
+      }
+
+      .brand-name {
+        font-size: 0.95rem;
+      }
+
+      .brand-card.all-orders {
+        padding: 20px 20px;
+      }
+    }
+
+    @media(max-width:480px) {
+      .brands-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .brand-card {
+        padding: 20px 12px;
+        gap: 10px;
+      }
+
+      .brand-icon {
+        width: 46px;
+        height: 46px;
+        font-size: 1.15rem;
+      }
+
+      .brand-name {
+        font-size: 0.88rem;
+      }
+
+      .brand-sub {
+        font-size: 0.68rem;
+      }
+
+      .brand-card.all-orders {
+        padding: 18px 16px;
+        gap: 12px;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       SCROLLBAR
+       ══════════════════════════════════════ */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-hover);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard-container">
+
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="header-info">
+        <div class="header-icon"><i class="bi bi-grid-1x2"></i></div>
+        <div class="header-text">
+          <h1>لوحة التحكم <span class="admin-badge"><span class="online-dot"></span> مباشر</span></h1>
+          <p id="adminEmail">إدارة طلبات الصيانة</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-danger" id="logoutBtn" title="تسجيل الخروج">
+          <i class="bi bi-box-arrow-right"></i> خروج
+        </button>
+      </div>
+    </header>
+
+    <!-- Brand Selection -->
+    <div class="brand-section">
+      <div class="brand-title">
+        <h2><i class="bi bi-collection"></i> اختر نوع الطلبات</h2>
+        <p>حدد العلامة التجارية لعرض طلبات الصيانة الخاصة بها</p>
+      </div>
+
+      <div class="brands-grid" id="brandsGrid">
+
+        <div class="brand-card" data-brand="LG">
+          <div class="brand-icon"><i class="bi bi-tv"></i></div>
+          <div class="brand-name">LG</div>
+          <div class="brand-sub">طلبات إل جي</div>
+        </div>
+
+        <div class="brand-card" data-brand="Samsung">
+          <div class="brand-icon"><i class="bi bi-phone"></i></div>
+          <div class="brand-name">Samsung</div>
+          <div class="brand-sub">طلبات سامسونج</div>
+        </div>
+
+        <div class="brand-card" data-brand="Kiriazi">
+          <div class="brand-icon"><i class="bi bi-snow2"></i></div>
+          <div class="brand-name">Kiriazi</div>
+          <div class="brand-sub">طلبات كريازي</div>
+        </div>
+
+        <div class="brand-card" data-brand="WhitePoint">
+          <div class="brand-icon"><i class="bi bi-droplet-half"></i></div>
+          <div class="brand-name">White Point</div>
+          <div class="brand-sub">طلبات وايت بوينت</div>
+        </div>
+
+        <div class="brand-card all-orders" data-brand="all">
+          <div class="brand-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+          <div class="brand-text">
+            <div class="brand-name">جميع الطلبات</div>
+            <div class="brand-sub">عرض كل طلبات الصيانة من جميع العلامات التجارية</div>
+          </div>
+          <i class="bi bi-arrow-left arrow-icon"></i>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcLaPT4ymWjqQ76lAeXaRFUrIHdcgR4X8",
+      authDomain: "contact-lg.firebaseapp.com",
+      projectId: "contact-lg",
+      storageBucket: "contact-lg.firebasestorage.app",
+      messagingSenderId: "1007440567921",
+      appId: "1:1007440567921:web:d19b812c5da5f87ecf45d0",
+      measurementId: "G-ZG66H6CTNB",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const adminEmailEl = document.getElementById("adminEmail");
+
+    // ══════════════════════════════════════
+    //  AUTH GUARD
+    // ══════════════════════════════════════
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        adminEmailEl.textContent = `مرحباً، ${user.email}`;
+      } else {
+        window.location.href = "login.html";
+      }
+    });
+
+    // ══════════════════════════════════════
+    //  LOGOUT
+    // ══════════════════════════════════════
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      signOut(auth).then(() => {
+        window.location.href = "login.html";
+      });
+    });
+
+    // ══════════════════════════════════════
+    //  BRAND SELECTION → localStorage + redirect
+    // ══════════════════════════════════════
+    document.querySelectorAll(".brand-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const brand = card.dataset.brand;
+        localStorage.setItem("orderType", brand);
+        window.location.href = "dashboard.html";
+      });
+    });
+  </script>
+</body>
+
+</html>
